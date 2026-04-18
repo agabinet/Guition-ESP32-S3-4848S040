@@ -927,6 +927,9 @@ lvgl:
             on_click:
               - lvgl.widget.hide: alarm_panel_select_widget
               - lvgl.page.show: home_page
+            on_swipe_right:
+              - lvgl.widget.hide: alarm_panel_select_widget
+              - lvgl.page.show: home_page
 
 
 

@@ -830,6 +830,8 @@ lvgl:
                   radius: 15 
             on_click:
               - lvgl.page.show: home_page
+            on_swipe_right:
+              - lvgl.page.show: home_page
 
 script:
   # ✅ ОПТИМИЗИРОВАНО - читаем напрямую из сенсора
@@ -1250,5 +1252,4 @@ script:
       
       - lambda: |-
           id(is_animating) = false;
-
 

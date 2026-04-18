@@ -657,6 +657,10 @@ lvgl:
               - lvgl.widget.hide: light_select_widget
               - delay: 100ms
               - lvgl.page.show: home_page
+            on_swipe_right:
+              - lvgl.widget.hide: light_select_widget
+              - delay: 100ms
+              - lvgl.page.show: home_page
 
 
 script:
@@ -1116,4 +1120,3 @@ script:
                         - lambda: |-
                             id(${widget_name}_is_temp_mode) = true;
                         - script.execute: ${widget_name}_toggle_gradient
-

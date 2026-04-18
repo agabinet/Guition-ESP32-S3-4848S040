@@ -1094,6 +1094,9 @@ lvgl:
             on_click:
               - lvgl.widget.hide: fan_select_widget
               - lvgl.page.show: home_page
+            on_swipe_right:
+              - lvgl.widget.hide: fan_select_widget
+              - lvgl.page.show: home_page
 
 
 script:

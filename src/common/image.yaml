@@ -286,12 +286,6 @@
   resize: 40x60
   transparency: alpha_channel
 
-- file: 'assets/images/flags/ru.png'
-  id: flags_ru_img
-  type: rgb565
-  resize: 40x60
-  transparency: alpha_channel
-
 - file: 'assets/images/flags/us.png'
   id: flags_us_img
   type: rgb565

@@ -729,6 +729,9 @@ lvgl:
             on_click:
               - lvgl.widget.hide: boiler_select_widget
               - lvgl.page.show: home_page
+            on_swipe_right:
+              - lvgl.widget.hide: boiler_select_widget
+              - lvgl.page.show: home_page
 
 script:
   # АВТОМАТИЧЕСКОЕ ОБНОВЛЕНИЕ ДИАПАЗОНА (min_temp, max_temp)
@@ -796,6 +799,5 @@ script:
             lv_obj_add_flag(id(${widget_name}_arc_segment_heat), LV_OBJ_FLAG_HIDDEN);
             lv_obj_add_flag(id(${widget_name}_arc_dot_heat), LV_OBJ_FLAG_HIDDEN);
           }
-
 
 

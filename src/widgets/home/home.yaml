@@ -27,6 +27,10 @@ globals:
   - id: forecast_daily_conditions
     type: std::string[10]
   
+  - id: weather_forecast_daily_payload
+    type: std::string
+    initial_value: '""'
+
   # Данные hourly прогноза
   - id: forecast_hourly_count
     type: int
@@ -40,6 +44,10 @@ globals:
   
   - id: forecast_hourly_conditions
     type: std::string[15]
+  
+  - id: weather_forecast_hourly_payload
+    type: std::string
+    initial_value: '""'
 
 
   - id: current_language
@@ -132,18 +140,6 @@ time:
 
 
 sensor:
-
-  # Weather forecast daily count
-  - platform: homeassistant
-    id: weather_forecast_daily_count
-    entity_id: sensor.display_tools_forecasts_daily
-    internal: true
-  
-  # Weather forecast hourly count
-  - platform: homeassistant
-    id: weather_forecast_hourly_count
-    entity_id: sensor.display_tools_forecasts_hourly
-    internal: true
 
   # Weather temperature sensor
   - platform: homeassistant
@@ -275,6 +271,77 @@ sensor:
 
 text_sensor:
 
+  # Alarm panel state sensor
+  - platform: homeassistant
+    id: alarm_panel_state_sensor
+    entity_id: alarm_control_panel.alarmo
+    on_value:
+      then:
+        - if:
+            condition:
+              lambda: 'return x == "arming";'
+            then:
+              - lvgl.label.update:
+                  id: alarm_panel_status
+                  text: "${shield_arming_icon}"
+                  text_color: color_yellow
+        - if:
+            condition:
+              lambda: 'return x == "triggered";'
+            then:
+              - lvgl.label.update:
+                  id: alarm_panel_status
+                  text: "${shield_arming_icon}"
+                  text_color: color_red
+        - if:
+            condition:
+              lambda: 'return x == "disarmed";'
+            then:
+              - lvgl.label.update:
+                  id: alarm_panel_status
+                  text: "${shield_disarmed_icon}"
+                  text_color: color_steel_blue
+        - if:
+            condition:
+              lambda: 'return x == "armed_home";'
+            then:
+              - lvgl.label.update:
+                  id: alarm_panel_status
+                  text: "${shield_home_icon}"
+                  text_color: color_green
+        - if:
+            condition:
+              lambda: 'return x == "armed_away";'
+            then:
+              - lvgl.label.update:
+                  id: alarm_panel_status
+                  text: "${shield_away_icon}"
+                  text_color: color_green
+        - if:
+            condition:
+              lambda: 'return x == "armed_night";'
+            then:
+              - lvgl.label.update:
+                  id: alarm_panel_status
+                  text: "${shield_night_icon}"
+                  text_color: color_green
+        - if:
+            condition:
+              lambda: 'return x == "armed_custom_bypass";'
+            then:
+              - lvgl.label.update:
+                  id: alarm_panel_status
+                  text: "${shield_custom_icon}"
+                  text_color: color_green
+        - if:
+            condition:
+              lambda: 'return x == "armed_vacation";'
+            then:
+              - lvgl.label.update:
+                  id: alarm_panel_status
+                  text: "${shield_vacation_icon}"
+                  text_color: color_green
+
   # Sun horizon sensor
   - platform: homeassistant
     id: sun_state_sensor
@@ -289,27 +356,6 @@ text_sensor:
         - delay: 1s
         - script.execute: update_weather_image
         - script.execute: update_home_translations
-
-  # Weather forecast daily sensor
-  - platform: homeassistant
-    id: weather_forecast_daily_sensor
-    entity_id: sensor.display_tools_forecasts_daily
-    attribute: forecasts
-    internal: true
-    on_value:
-      then:
-        - script.execute: parse_daily_forecasts
-
-  # Weather forecast hourly sensor
-  - platform: homeassistant
-    id: weather_forecast_hourly_sensor
-    entity_id: sensor.display_tools_forecasts_hourly
-    attribute: forecasts
-    internal: true
-    on_value:
-      then:
-        - script.execute: parse_hourly_forecasts
-
 
   # Weather wind speed unit sensor
   - platform: homeassistant
@@ -442,7 +488,7 @@ lvgl:
                   id: alarm_panel_status
                   align: right_mid
                   x: -100
-                  text: "${shield_arming_icon}"
+                  text: "${shield_disarmed_icon}"
                   text_color: color_steel_blue
                   text_font: mdi_icons_24
 
@@ -1346,16 +1392,8 @@ lvgl:
                         text_font: mdi_icons_28
                         text: "${weather_icon}"
                   on_click:
-                    - homeassistant.action:
-                        action: display_tools.get_forecasts
-                        data:
-                          entity_id: "${weather_entity}"
-                          type: "daily"
-                    - homeassistant.action:
-                        action: display_tools.get_forecasts
-                        data:
-                          entity_id: "${weather_entity}"
-                          type: "hourly"
+                    - script.execute: fetch_daily_forecasts
+                    - script.execute: fetch_hourly_forecasts
                     - script.execute:
                         id: switch_to_mode
                         target_mode: 1
@@ -1591,6 +1629,7 @@ lvgl:
 
                     - button:
                         id: circle_settings_widget_lang_btn
+                        hidden: true
                         width: 100
                         height: 100
                         pad_all: 0
@@ -1606,7 +1645,7 @@ lvgl:
                           - image:
                               id: circle_settings_widget_lang_flag
                               align: center
-                              src: flags_ru_img
+                              src: flags_gb_img
                         on_click:
                           - switch.toggle: language_switch
 
@@ -1621,7 +1660,6 @@ mapping:
       en: flags_gb_img
       it: flags_it_img
       pt: flags_pt_img
-      ru: flags_ru_img
       nl: flags_nl_img
       si: flags_si_img
       pl: flags_pl_img
@@ -1671,6 +1709,70 @@ script:
 
           lv_roller_set_options(roller_obj, options.c_str(), LV_ROLLER_MODE_NORMAL);
           lv_roller_set_selected(roller_obj, old_selection, LV_ANIM_OFF);
+
+  - id: fetch_daily_forecasts
+    then:
+      - homeassistant.action:
+          action: weather.get_forecasts
+          data:
+            entity_id: "${weather_entity}"
+            type: daily
+          capture_response: true
+          on_success:
+            - lambda: |-
+                const char* weather_id = "${weather_entity}";
+                auto forecasts = response["response"][weather_id]["forecast"];
+                if (forecasts.isNull()) {
+                  ESP_LOGW("weather", "No daily forecast data");
+                  id(weather_forecast_daily_payload) = "[]";
+                  id(forecast_daily_count) = 0;
+                  return;
+                }
+
+                std::string json_buffer;
+                json_buffer.reserve(4096);
+                serializeJson(forecasts, json_buffer);
+                id(weather_forecast_daily_payload) = json_buffer;
+
+            - script.execute: parse_daily_forecasts
+          on_error:
+            - lambda: |-
+                ESP_LOGW("weather", "Daily forecast request failed");
+                id(weather_forecast_daily_payload) = "[]";
+                id(forecast_daily_count) = 0;
+            - script.execute: parse_daily_forecasts
+
+  - id: fetch_hourly_forecasts
+    then:
+      - homeassistant.action:
+          action: weather.get_forecasts
+          data:
+            entity_id: "${weather_entity}"
+            type: hourly
+          capture_response: true
+          on_success:
+            - lambda: |-
+                const char* weather_id = "${weather_entity}";
+                auto forecasts = response["response"][weather_id]["forecast"];
+                if (forecasts.isNull()) {
+                  ESP_LOGW("weather", "No hourly forecast data");
+                  id(weather_forecast_hourly_payload) = "[]";
+                  id(forecast_hourly_count) = 0;
+                  return;
+                }
+
+                std::string json_buffer;
+                json_buffer.reserve(4096);
+                serializeJson(forecasts, json_buffer);
+                id(weather_forecast_hourly_payload) = json_buffer;
+
+            - script.execute: parse_hourly_forecasts
+          on_error:
+            - lambda: |-
+                ESP_LOGW("weather", "Hourly forecast request failed");
+                id(weather_forecast_hourly_payload) = "[]";
+                id(forecast_hourly_count) = 0;
+            - script.execute: parse_hourly_forecasts
 
 
   - id: display_block_buttons
@@ -1839,7 +1941,7 @@ script:
     then:
       - lambda: |-
           
-          std::string json_str = id(weather_forecast_daily_sensor).state;
+          std::string json_str = id(weather_forecast_daily_payload);
           
           if (json_str.empty() || json_str == "unknown") {
             ESP_LOGW("weather", "No daily forecast data");
@@ -1927,7 +2029,7 @@ script:
   - id: parse_hourly_forecasts
     then:
       - lambda: |-
-          std::string json_str = id(weather_forecast_hourly_sensor).state;
+          std::string json_str = id(weather_forecast_hourly_payload);
           
           if (json_str.empty() || json_str == "unknown") {
             ESP_LOGW("weather", "No hourly forecast data");
@@ -1951,7 +2053,7 @@ script:
             return;
           }
           
-          int count = forecasts.size();
+          int count = std::min((int)forecasts.size(), 15);
           id(forecast_hourly_count) = count;
           
           // Вычисляем offset ОДИН РАЗ
@@ -2017,10 +2119,9 @@ script:
   - id: update_daily_display
     then:
       - lambda: |-
-          if (id(forecast_daily_count) == 0) return;
           if (!id(weather_forecast_daily)) return;
-          
           lv_obj_clean(id(weather_forecast_daily));
+          if (id(forecast_daily_count) == 0) return;
           
           auto get_icon = [](const std::string& c) -> esphome::image::Image* {
             if (c == "clear-night") return id(clear_night_small_img);
@@ -2114,10 +2215,9 @@ script:
   - id: update_hourly_display
     then:
       - lambda: |-
-          if (id(forecast_hourly_count) == 0) return;
           if (!id(weather_forecast_hourly)) return;
-          
           lv_obj_clean(id(weather_forecast_hourly));
+          if (id(forecast_hourly_count) == 0) return;
           
           auto get_icon = [](const std::string& c) -> esphome::image::Image* {
             if (c == "clear-night") return id(clear_night_small_img);

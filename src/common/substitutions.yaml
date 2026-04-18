@@ -5,16 +5,16 @@ display_friendly_name:    Display My Room
 
 # ENTITIES
 
-weather_entity:           "weather.home_assistant"
-temperature_entity:       "sensor.outside_temperature"
-humidity_entity:          "sensor.outside_humidity"
+weather_entity:           "weather.home"
+temperature_entity:       "sensor.temp_hum_office_temperature"
+humidity_entity:          "sensor.temp_hum_office_humidity"
 
 
 
 # SETTINGS
 
-secondary_language:        "ru"
-timezone:                  "Europe/Moscow"
+secondary_language:        "en"
+timezone:                  "Europe/London"
 
 # ICONS
 

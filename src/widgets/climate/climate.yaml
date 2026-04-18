@@ -3147,6 +3147,11 @@ lvgl:
               - lvgl.widget.hide: climate_swing_modes_panel
               - delay: 100ms
               - lvgl.page.show: home_page
+            on_swipe_right:
+              - lvgl.widget.hide: climate_fan_modes_panel
+              - lvgl.widget.hide: climate_swing_modes_panel
+              - delay: 100ms
+              - lvgl.page.show: home_page
 
 
 script:
@@ -3970,4 +3975,3 @@ script:
               int idx = id(climate_selected_swing_mode_index);
               if (idx >= 0 && idx < (int)list.size()) return list[idx];
               return std::string("");
-
