@@ -69,6 +69,7 @@ lvgl:
               # Climate button
               - button:
                   id: devices_climate_btn
+                  hidden: true
                   width: 130
                   height: 40
                   bg_opa: transp
@@ -80,8 +81,6 @@ lvgl:
                         text_font: nunito_18
                         text_color: color_misty_blue
                         text: "Climate"
-                  on_click:
-                    - lvgl.page.show: climate_page
 
               # Cover button
               - button:
@@ -149,6 +148,7 @@ lvgl:
               # Vacuum button
               - button:
                   id: devices_vacuum_btn
+                  hidden: true
                   width: 130
                   height: 40
                   bg_opa: transp
@@ -160,5 +160,3 @@ lvgl:
                         text_font: nunito_18
                         text_color: color_misty_blue
                         text: "Vacuum"
-                  on_click:
-                    - lvgl.page.show: vacuum_page

@@ -3,9 +3,9 @@ packages:
   home: !include widgets/home/home.yaml
   light: !include widgets/light/config.yaml
   devices: !include common/widgets/devices.yaml
-  climate: !include widgets/climate/climate.yaml
+  # climate: !include widgets/climate/climate.yaml
   # media_player: !include widgets/media_player/media_player.yaml
-  vacuum: !include widgets/vacuum/vacuum.yaml
+  # vacuum: !include widgets/vacuum/vacuum.yaml
   # cover: !include widgets/cover/config.yaml
   # boiler: !include widgets/boiler/config.yaml
   # alarm_panel: !include widgets/alarm_panel/config.yaml
@@ -43,7 +43,7 @@ i18n:
   buffer_size: "512"
 
 esphome:
-  name: ${display_name}
+  name: lvgl-esp32-s3
   friendly_name: ${display_friendly_name}
   includes:
     - <sstream>
@@ -70,8 +70,6 @@ esp32:
   cpu_frequency: 240MHz
   framework:
     type: esp-idf
-    advanced:
-      loop_task_stack_size: 8192
     sdkconfig_options:
       # CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP: y
       # CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
