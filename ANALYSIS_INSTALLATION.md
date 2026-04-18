@@ -18,16 +18,16 @@ The default firmware build is package-based and currently enables these modules 
 - `home`
 - `light`
 - `devices`
-- `climate`
-- `vacuum`
 - `fan`
+- `alarm_panel`
 
 These modules exist in the repository but are disabled by default in `src/main.yaml`:
 
+- `climate`
+- `vacuum`
 - `media_player`
 - `cover`
 - `boiler`
-- `alarm_panel`
 
 ## Technical Characteristics
 
@@ -50,54 +50,23 @@ Important build-time dependency:
 
 Important Home Assistant dependency:
 
-- The UI expects forecast helper entities from `homeassistant-display-tools`
-- The repository README explicitly requires installing that custom component
-- The enabled `home` package reads:
-  - `sensor.display_tools_forecasts_daily`
-  - `sensor.display_tools_forecasts_hourly`
+- The active `home` package now uses native Home Assistant `weather.get_forecasts` responses
+- No forecast helper entities from `homeassistant-display-tools` are required for the default build
+- This branch requires an ESPHome version that supports `homeassistant.action` response capture
 
 ## What You Lose Without `homeassistant-display-tools`
 
 This dependency is not required for every feature in the default build.
 
-### Features that stop working in the current default build
+### Features that still depend on `homeassistant-display-tools`
 
-The default build in `src/main.yaml` enables the `home` package, and that package depends on `display_tools` for forecast retrieval and forecast data storage in Home Assistant.
+The default `home` package no longer depends on `display-tools`.
 
-Without `homeassistant-display-tools`, these features are lost:
-
-- Daily weather forecast panel
-- Hourly weather forecast panel
-- Forecast refresh action from the weather button
-- Parsing and rendering of forecast JSON returned through Home Assistant helper sensors
-
-Why:
-
-- `src/widgets/home/home.yaml` reads `sensor.display_tools_forecasts_daily` and `sensor.display_tools_forecasts_hourly`
-- It also calls the Home Assistant action `display_tools.get_forecasts`
-- The forecast widgets are populated from the `forecasts` attributes of those helper entities
-
-Practical result:
-
-- The firmware should still compile
-- The display can still boot
-- The weather page can still show current weather data from `${weather_entity}` such as temperature, humidity, wind speed, and condition
-- The forecast sections will remain empty or non-functional because the required entities and service do not exist
-
-### Features that would stop working only if you enable optional packages
-
-The media player package is currently disabled in `src/main.yaml`, but it also depends on `display_tools`.
-
-If you later enable `widgets/media_player/media_player.yaml`, then without `homeassistant-display-tools` you lose:
+Without `homeassistant-display-tools`, the optional `media_player` package still loses:
 
 - Media-player cover image extraction/saving
 - The service call `display_tools.save_media_cover`
 - Loading the processed JPEG from `/local/display_tools/cover.jpeg`
-
-Practical result for the optional media-player package:
-
-- Playback controls and basic entity state can still work through normal `media_player.*` Home Assistant actions and attributes
-- Cover art handling will not work as implemented in this repository
 
 ### Features that do not depend on `homeassistant-display-tools`
 
@@ -108,6 +77,7 @@ Based on the currently enabled packages, these functions do not depend on that c
 - OTA updates
 - LVGL UI boot/loading flow
 - Current weather condition, current temperature, humidity, and wind speed from `${weather_entity}`
+- Daily and hourly weather forecasts from native Home Assistant weather services
 - Home temperature and humidity display from `${temperature_entity}` and `${humidity_entity}`
 - Light widget controls
 - Fan widget controls
@@ -214,10 +184,10 @@ Paste the generated value into `display_key`.
 Before flashing, prepare Home Assistant correctly.
 
 1. Install ESPHome in Home Assistant, or use an existing ESPHome Dashboard.
-2. Install the custom component from `https://github.com/alaltitov/homeassistant-display-tools`.
-3. Confirm the helper entities exist in Home Assistant:
-   - `sensor.display_tools_forecasts_daily`
-   - `sensor.display_tools_forecasts_hourly`
+2. Confirm the active weather entity exists in Home Assistant, for example:
+   - `weather.home`
+   - `weather.forecast_sweetdp23`
+3. Ensure the device is allowed to perform Home Assistant actions in the ESPHome integration.
 4. Ensure every entity referenced in the substitution files exists.
 5. In the ESPHome integration for this device, enable:
    - `Allow the device to perform Home Assistant actions.`
@@ -267,27 +237,27 @@ Prerequisites:
 Run from the repository root:
 
 ```bash
-/home/quando/.local/bin/uvx --with pip esphome==2025.9.3 config src/main.yaml
-/home/quando/.local/bin/uvx --with pip esphome==2025.9.3 compile src/main.yaml
-/home/quando/.local/bin/uvx --with pip esphome==2025.9.3 run src/main.yaml
+/home/quando/.local/bin/uvx --with pip esphome==2025.10.0 config src/main.yaml
+/home/quando/.local/bin/uvx --with pip esphome==2025.10.0 compile src/main.yaml
+/home/quando/.local/bin/uvx --with pip esphome==2025.10.0 run src/main.yaml
 ```
 
 Behavior:
 
-- `uvx --with pip esphome==2025.9.3 config` validates substitutions, secrets, and package resolution with the pinned ESPHome version used during analysis
-- `uvx --with pip esphome==2025.9.3 compile` builds the firmware without flashing
-- `uvx --with pip esphome==2025.9.3 run` builds and flashes over USB if the device is connected
+- `uvx --with pip esphome==2025.10.0 config` validates substitutions, secrets, and package resolution with an ESPHome version that supports `capture_response`
+- `uvx --with pip esphome==2025.10.0 compile` builds the firmware without flashing
+- `uvx --with pip esphome==2025.10.0 run` builds and flashes over USB if the device is connected
 
 For later updates, OTA should work after the first successful USB flash and Wi-Fi join:
 
 ```bash
-/home/quando/.local/bin/uvx --with pip esphome==2025.9.3 upload src/main.yaml
+/home/quando/.local/bin/uvx --with pip esphome==2025.10.0 upload src/main.yaml
 ```
 
 If you already know the device IP and want to bypass discovery, pass it explicitly:
 
 ```bash
-/home/quando/.local/bin/uvx --with pip esphome==2025.9.3 upload src/main.yaml --device 192.168.1.50
+/home/quando/.local/bin/uvx --with pip esphome==2025.10.0 upload src/main.yaml --device 192.168.1.50
 ```
 
 If `.local` name resolution is unreliable across virtual machines, keep using the IP or a cached OTA target instead of relying on mDNS.
@@ -299,7 +269,7 @@ On a correct first boot:
 - The device joins Wi-Fi using `src/secrets.yaml`
 - SNTP time starts working using the configured timezone
 - The ESPHome native API connects to Home Assistant
-- Forecast helper sensors are read from Home Assistant
+- Forecasts are fetched from native Home Assistant weather services
 - OTA becomes available using `display_ota`
 
 If the display boots but controls do not work, the first item to verify is the Home Assistant permission for device actions.
@@ -309,7 +279,7 @@ If the display boots but controls do not work, the first item to verify is the H
 1. This repository does not ship a ready-to-use `secrets.yaml` example, so installation will fail until one is created manually.
 2. The default substitution files contain demo/example entity IDs; using them unchanged will compile, but runtime integration will be wrong unless your Home Assistant instance has the same entities.
 3. The build depends on an external GitHub component source (`alaltitov/esphome@dev`), so a fully offline compile is not guaranteed.
-4. Forecast functionality depends on a separate Home Assistant custom component, not only on ESPHome itself.
+4. Forecast functionality depends on native Home Assistant weather services and ESPHome response capture support.
 5. Several widgets exist in the repo but are not enabled in the default build; enabling them requires additional substitution work and entity mapping.
 
 ## Minimal Installation Checklist
@@ -317,7 +287,7 @@ If the display boots but controls do not work, the first item to verify is the H
 - Create `src/secrets.yaml`
 - Replace all example entities in the active substitution files
 - Set a real timezone in `src/common/substitutions.yaml`
-- Install `homeassistant-display-tools`
+- Use an ESPHome version that supports `capture_response`
 - Validate `src/main.yaml`
 - Flash over USB once
 - Enable Home Assistant action permission
@@ -325,4 +295,4 @@ If the display boots but controls do not work, the first item to verify is the H
 
 ## Conclusion
 
-The workspace is internally consistent for a package-based ESPHome firmware build, but it is not plug-and-play. A precise installation requires manual entity mapping, manual secret creation, installation of the Home Assistant helper component, and a first flash over USB before OTA updates can be relied on.
+The workspace is internally consistent for a package-based ESPHome firmware build, but it is not plug-and-play. A precise installation requires manual entity mapping, manual secret creation, a compatible ESPHome version, and a first flash over USB before OTA updates can be relied on.

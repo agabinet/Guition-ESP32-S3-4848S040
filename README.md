@@ -19,7 +19,7 @@
 <p align="center">
     <img alt="Static Badge" src="https://img.shields.io/badge/made%20by-alaltitov-blue">
     <img alt="Static Badge" src="https://img.shields.io/badge/version-v1.0%20Dev-green">
-    <img alt="Static Badge" src="https://img.shields.io/badge/esphome test version-2025.9.3-red">
+    <img alt="Static Badge" src="https://img.shields.io/badge/esphome%20test%20version-2025.10.0%2B-red">
     <img alt="Static Badge" src="https://img.shields.io/badge/license-MIT-orange">
 </p>
 
@@ -74,7 +74,7 @@
 <img width="400px" src="/doc/images/ha_options.png">
 
 - You must enable the "Allow the device to perform Home Assistant actions." option in the ESPHome integration to Home Assistant to control devices.
-- Install custom component for forecasts and covers for media player from [here](https://github.com/alaltitov/homeassistant-display-tools).
+- Optional: install custom component for media-player cover handling from [here](https://github.com/alaltitov/homeassistant-display-tools). The active home forecast UI now uses native Home Assistant weather services.
 - Copy repository to vscode or to esphome folder of your Home Assistant. Change in substitutions.yaml and config.yaml (light folder) your entities in all widgets (only in substitution, in code everything will be substituted automatically).
 
 ## 📖 Documentation
